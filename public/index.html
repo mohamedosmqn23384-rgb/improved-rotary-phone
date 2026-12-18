@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101a30">
+    <title>Orbit — Internet voice call</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Orbit home"><span class="brand-mark">O</span> orbit</a>
+        <span class="network-label"><span class="live-dot"></span> INTERNET CALLING</span>
+      </header>
+
+      <section class="call-card" aria-labelledby="heading">
+        <div class="eyebrow">YOUR CALL, WITHOUT BORDERS</div>
+        <h1 id="heading">Talk across<br>the miles.</h1>
+        <p class="intro">Start a private voice call with someone anywhere you can both get online.</p>
+
+        <div class="orb-wrap" aria-hidden="true">
+          <div class="orb-ring ring-one"></div>
+          <div class="orb-ring ring-two"></div>
+          <div class="orb"><span>O</span></div>
+        </div>
+
+        <div id="status" class="status" role="status" aria-live="polite">Create a call link to get started.</div>
+        <div class="actions">
+          <button id="create" class="button button-primary" type="button">Create call link</button>
+          <button id="start" class="button button-primary" type="button" hidden>Start voice call</button>
+          <button id="end" class="button button-quiet" type="button" hidden>End call</button>
+        </div>
+        <div id="invite" class="invite" hidden>
+          <label for="link">Share this link with one person</label>
+          <div class="link-row">
+            <input id="link" readonly>
+            <button id="copy" class="button button-copy" type="button">Copy</button>
+          </div>
+          <p id="role" class="role"></p>
+        </div>
+        <audio id="remote-audio" autoplay playsinline></audio>
+      </section>
+
+      <footer>
+        <p>Internet voice only · No phone number or carrier required</p>
+        <p class="fine-print">Prototype: calls do not reach regular phone numbers or emergency services. Both people need internet access; some networks require a TURN relay to connect.</p>
+      </footer>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

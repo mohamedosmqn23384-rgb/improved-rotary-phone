@@ -1,0 +1,58 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+:root {
+  color-scheme: dark;
+  font-family: "DM Sans", sans-serif;
+  background: #0c1426;
+  color: #f5f7ff;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 35%, #172847 0, #0c1426 58%);
+}
+
+.shell { width: min(100% - 40px, 480px); margin: 0 auto; }
+.topbar { height: 82px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 9px; color: #fff; font: 800 20px Manrope, sans-serif; letter-spacing: -.8px; text-decoration: none; }
+.brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #5366ff; border-radius: 10px; color: #a7b0ff; font-size: 15px; }
+.network-label { color: #8998b4; font-size: 9px; font-weight: 700; letter-spacing: 1.4px; }
+.live-dot { display: inline-block; width: 6px; height: 6px; margin: 0 7px 1px 0; border-radius: 50%; background: #5de0b0; box-shadow: 0 0 10px #5de0b088; }
+.call-card { margin-top: 40px; padding: 45px 40px 38px; border: 1px solid #293650; border-radius: 24px; background: linear-gradient(145deg, #182640, #131e34 65%); box-shadow: 0 24px 80px #0005; text-align: center; }
+.eyebrow { color: #9eabff; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+h1 { margin: 17px 0 12px; font: 700 clamp(38px, 10vw, 52px)/1.08 Manrope, sans-serif; letter-spacing: -2.7px; }
+.intro { max-width: 310px; margin: 0 auto; color: #a8b4ca; font-size: 14px; line-height: 1.65; }
+.orb-wrap { position: relative; display: grid; width: 164px; height: 164px; margin: 20px auto 16px; place-items: center; }
+.orb-ring { position: absolute; inset: 5px; border: 1px solid #5366ff30; border-radius: 50%; }
+.ring-two { inset: 20px; border-color: #5366ff20; }
+.orb { display: grid; width: 98px; height: 98px; place-items: center; border: 1px solid #8e9aff75; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #7685ff, #3d4dc2 72%); box-shadow: 0 0 60px #5969ff52, inset 0 1px #ffffff50; }
+.orb span { color: #fff; font: 500 43px Manrope, sans-serif; }
+.status { min-height: 23px; color: #c5cde0; font-size: 13px; }
+.actions { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+.button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 12px; font: 700 13px "DM Sans", sans-serif; cursor: pointer; transition: transform .15s, background .15s; }
+.button:hover { transform: translateY(-1px); }
+.button:focus-visible, input:focus-visible { outline: 2px solid #aeb8ff; outline-offset: 3px; }
+.button:disabled { cursor: wait; opacity: .6; transform: none; }
+.button-primary { color: white; background: linear-gradient(110deg, #5968ff, #7a68ff); box-shadow: 0 8px 24px #5968ff35; }
+.button-quiet { color: #c6ccdc; background: #ffffff10; }
+.invite { margin-top: 25px; padding-top: 22px; border-top: 1px solid #ffffff14; text-align: left; }
+.invite label { display: block; margin-bottom: 9px; color: #b6c1d5; font-size: 12px; }
+.link-row { display: flex; gap: 8px; }
+.link-row input { min-width: 0; flex: 1; padding: 0 10px; border: 1px solid #34425e; border-radius: 9px; background: #0d1729; color: #dce2f1; font: 11px "DM Sans", sans-serif; }
+.button-copy { min-height: 40px; padding: 0 14px; color: #dfe3ff; background: #5968ff35; }
+.role { margin: 9px 0 0; color: #8391ac; font-size: 11px; }
+footer { margin: 22px auto 40px; color: #9aa8c0; font-size: 11px; line-height: 1.6; text-align: center; }
+footer p { margin: 6px 0; }
+.fine-print { max-width: 390px; margin: 10px auto 0; color: #74829b; font-size: 10px; }
+[hidden] { display: none !important; }
+
+@media (max-width: 480px) {
+  .call-card { margin-top: 18px; padding: 36px 22px 28px; }
+  .topbar { height: 68px; }
+  .orb-wrap { margin-top: 10px; }
+}

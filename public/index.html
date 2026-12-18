@@ -19,6 +19,45 @@
         <h1 id="heading">Talk across<br>the miles.</h1>
         <p class="intro">Start a private voice call with someone anywhere you can both get online.</p>
 
+        <section class="voice-profile" aria-labelledby="voice-heading">
+          <div class="eyebrow">VOICE PROFILE</div>
+          <h2 id="voice-heading">Set the speaking tone</h2>
+          <label for="voice-script">Script to preview</label>
+          <textarea id="voice-script" rows="5" placeholder="Write the words you want the website to speak."></textarea>
+          <label for="voice-option">Device voice</label>
+          <select id="voice-option"><option value="">Device default</option></select>
+          <label class="consent">
+            <input id="voice-consent" type="checkbox">
+            <span>I own this voice or have permission to use it.</span>
+          </label>
+          <div class="profile-actions">
+            <button id="preview-voice" class="button button-quiet" type="button">Preview script</button>
+            <button id="save-voice" class="button button-primary" type="button" disabled>Save profile</button>
+          </div>
+          <p id="voice-status" class="profile-status" role="status" aria-live="polite">Use a voice profile only with explicit permission.</p>
+        </section>
+
+        <section class="voice-chat" aria-labelledby="chat-heading">
+          <div class="chat-heading">
+            <div>
+              <div class="eyebrow">VOICE ASSISTANT</div>
+              <h2 id="chat-heading">Talk with Orbit</h2>
+            </div>
+            <label class="auto-speak">
+              <input id="auto-speak" type="checkbox" checked>
+              <span>Speak replies</span>
+            </label>
+          </div>
+          <div id="chat-transcript" class="chat-transcript" aria-live="polite">
+            <div class="chat-message assistant">Hello. I’m here and ready to listen. What would you like to talk about?</div>
+          </div>
+          <form id="chat-form" class="chat-form">
+            <label for="chat-input" class="sr-only">Message Orbit</label>
+            <input id="chat-input" type="text" autocomplete="off" placeholder="Write a message…">
+            <button class="button button-primary" type="submit">Send</button>
+          </form>
+        </section>
+
         <div class="orb-wrap" aria-hidden="true">
           <div class="orb-ring ring-one"></div>
           <div class="orb-ring ring-two"></div>

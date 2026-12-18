@@ -6,6 +6,16 @@ const invitePanel = document.querySelector("#invite");
 const linkInput = document.querySelector("#link");
 const roleLabel = document.querySelector("#role");
 const remoteAudio = document.querySelector("#remote-audio");
+const voiceScript = document.querySelector("#voice-script");
+const voiceOption = document.querySelector("#voice-option");
+const voiceConsent = document.querySelector("#voice-consent");
+const saveVoiceButton = document.querySelector("#save-voice");
+const previewVoiceButton = document.querySelector("#preview-voice");
+const voiceStatus = document.querySelector("#voice-status");
+const chatForm = document.querySelector("#chat-form");
+const chatInput = document.querySelector("#chat-input");
+const chatTranscript = document.querySelector("#chat-transcript");
+const autoSpeak = document.querySelector("#auto-speak");
 
 let roomId;
 let role;
@@ -16,6 +26,108 @@ let cursor = 0;
 let polling = false;
 let ended = false;
 let pendingCandidates = [];
+
+function loadVoiceProfile() {
+  const saved = localStorage.getItem("orbit:voice-profile");
+  if (!saved) return;
+  try {
+    const profile = JSON.parse(saved);
+    if (typeof profile.script === "string") voiceScript.value = profile.script;
+    if (typeof profile.voice === "string") voiceOption.dataset.saved = profile.voice;
+  } catch {
+    localStorage.removeItem("orbit:voice-profile");
+  }
+}
+
+function populateVoices() {
+  if (!("speechSynthesis" in window)) {
+    previewVoiceButton.disabled = true;
+    voiceStatus.textContent = "This browser does not support voice previews.";
+    return;
+  }
+  const voices = speechSynthesis.getVoices();
+  voiceOption.replaceChildren(new Option("Device default", ""));
+  voices.forEach((voice, index) => {
+    voiceOption.add(new Option(`${voice.name} — ${voice.lang}`, String(index)));
+  });
+  if (voiceOption.dataset.saved && voices[Number(voiceOption.dataset.saved)]) {
+    voiceOption.value = voiceOption.dataset.saved;
+  }
+}
+
+function speakText(text) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voices = speechSynthesis.getVoices();
+  if (voiceOption.value && voices[Number(voiceOption.value)]) {
+    utterance.voice = voices[Number(voiceOption.value)];
+  }
+  utterance.rate = 0.92;
+  utterance.pitch = 1;
+  speechSynthesis.speak(utterance);
+  return utterance;
+}
+
+voiceConsent.addEventListener("change", () => {
+  saveVoiceButton.disabled = !voiceConsent.checked;
+});
+saveVoiceButton.addEventListener("click", () => {
+  const script = voiceScript.value.trim();
+  if (!script) {
+    voiceStatus.textContent = "Write a script before saving.";
+    voiceScript.focus();
+    return;
+  }
+  localStorage.setItem("orbit:voice-profile", JSON.stringify({
+    script,
+    voice: voiceOption.value,
+  }));
+  voiceStatus.textContent = "Voice profile saved on this device.";
+});
+previewVoiceButton.addEventListener("click", () => {
+  const text = voiceScript.value.trim();
+  if (!text) {
+    voiceStatus.textContent = "Write a script before previewing.";
+    voiceScript.focus();
+    return;
+  }
+  const utterance = speakText(text);
+  if (!utterance) return;
+  utterance.onend = () => { voiceStatus.textContent = "Preview finished."; };
+  utterance.onerror = () => { voiceStatus.textContent = "The voice preview could not be played."; };
+  voiceStatus.textContent = "Previewing your script…";
+});
+
+function addChatMessage(text, role) {
+  const message = document.createElement("div");
+  message.className = `chat-message ${role}`;
+  message.textContent = text;
+  chatTranscript.append(message);
+  chatTranscript.scrollTop = chatTranscript.scrollHeight;
+}
+
+chatForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const message = chatInput.value.trim();
+  if (!message) {
+    chatInput.focus();
+    return;
+  }
+  addChatMessage(message, "user");
+  chatInput.value = "";
+  window.setTimeout(() => {
+    const reply = "I hear you. I’m listening with patience and care.";
+    addChatMessage(reply, "assistant");
+    if (autoSpeak.checked) speakText(reply);
+  }, 180);
+});
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.addEventListener("voiceschanged", populateVoices);
+}
+loadVoiceProfile();
+populateVoices();
 
 function setStatus(message) {
   statusElement.textContent = message;

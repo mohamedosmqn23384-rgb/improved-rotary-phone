@@ -84,6 +84,8 @@ test("malformed requests return client errors without stopping the server", asyn
 
     const page = await fetch(baseUrl);
     assert.equal(page.status, 200);
-    assert.match(await page.text(), /Talk across/);
+    const html = await page.text();
+    assert.match(html, /Talk across/);
+    assert.match(html, /VOICE ASSISTANT/);
   });
 });

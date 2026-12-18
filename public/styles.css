@@ -49,6 +49,27 @@ h1 { margin: 17px 0 12px; font: 700 clamp(38px, 10vw, 52px)/1.08 Manrope, sans-s
 footer { margin: 22px auto 40px; color: #9aa8c0; font-size: 11px; line-height: 1.6; text-align: center; }
 footer p { margin: 6px 0; }
 .fine-print { max-width: 390px; margin: 10px auto 0; color: #74829b; font-size: 10px; }
+.voice-profile, .voice-chat { margin: 18px 0; padding: 20px; border: 1px solid #33425f; border-radius: 16px; background: #0d1729a6; text-align: left; }
+.voice-profile h2, .chat-heading h2 { margin: 8px 0 12px; font: 700 18px Manrope, sans-serif; letter-spacing: -.4px; }
+.voice-profile label { display: block; margin: 12px 0 7px; color: #b6c1d5; font-size: 12px; }
+.voice-profile textarea, .voice-profile select { width: 100%; border: 1px solid #34425e; border-radius: 9px; background: #091223; color: #edf1fb; font: 13px/1.55 "DM Sans", sans-serif; }
+.voice-profile textarea { resize: vertical; padding: 11px 12px; }
+.voice-profile select { height: 42px; padding: 0 10px; }
+.voice-profile .consent { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; color: #c7cee0; }
+.consent input { margin-top: 2px; accent-color: #6877ff; }
+.profile-actions { display: flex; gap: 8px; margin-top: 14px; }
+.profile-actions .button { flex: 1; padding-inline: 10px; }
+.profile-status { min-height: 18px; margin: 10px 0 0; color: #8795af; font-size: 11px; text-align: center; }
+.chat-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.auto-speak { display: flex; align-items: center; gap: 7px; color: #c7cee0; font-size: 11px; }
+.auto-speak input { accent-color: #6877ff; }
+.chat-transcript { max-height: 230px; overflow-y: auto; margin-bottom: 12px; }
+.chat-message { max-width: 88%; margin: 8px 0; padding: 10px 12px; border-radius: 12px; font-size: 12px; line-height: 1.55; }
+.chat-message.assistant { margin-right: auto; border-bottom-left-radius: 4px; background: #1b2945; color: #dfe5f3; }
+.chat-message.user { margin-left: auto; border-bottom-right-radius: 4px; background: #5968ff; color: #fff; }
+.chat-form { display: flex; gap: 8px; }
+.chat-form input { min-width: 0; flex: 1; height: 44px; padding: 0 12px; border: 1px solid #34425e; border-radius: 10px; background: #091223; color: #edf1fb; font: 13px "DM Sans", sans-serif; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 [hidden] { display: none !important; }
 
 @media (max-width: 480px) {

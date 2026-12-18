@@ -6,6 +6,13 @@ const invitePanel = document.querySelector("#invite");
 const linkInput = document.querySelector("#link");
 const roleLabel = document.querySelector("#role");
 const remoteAudio = document.querySelector("#remote-audio");
+const assistantButton = document.querySelector("#assistant");
+const assistantPanel = document.querySelector("#assistant-panel");
+const listenButton = document.querySelector("#listen");
+const transcriptElement = document.querySelector("#transcript");
+const typedMessageForm = document.querySelector("#typed-message");
+const messageInput = document.querySelector("#message-input");
+const muteButton = document.querySelector("#mute");
 
 let roomId;
 let role;
@@ -16,6 +23,92 @@ let cursor = 0;
 let polling = false;
 let ended = false;
 let pendingCandidates = [];
+let recognition;
+let assistantMuted = false;
+let recognitionStarting = false;
+
+function speak(text) {
+  if (assistantMuted || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  utterance.rate = 1;
+  utterance.pitch = 1.05;
+  const preferredVoice = window.speechSynthesis
+    .getVoices()
+    .find((voice) => /en-US|English/i.test(`${voice.name} ${voice.lang}`));
+  if (preferredVoice) utterance.voice = preferredVoice;
+  window.speechSynthesis.speak(utterance);
+}
+
+async function askAssistant(message) {
+  transcriptElement.textContent = `You: ${message}`;
+  try {
+    const response = await fetch("/api/assistant", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ message }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "The assistant could not reply");
+    transcriptElement.textContent = `You: ${message}\nOrbit: ${result.reply}`;
+    speak(result.reply);
+  } catch (error) {
+    transcriptElement.textContent = error.message;
+  }
+}
+
+function setupVoiceRecognition() {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    transcriptElement.textContent = "Live microphone recognition is not supported in this browser. You can still type.";
+    listenButton.disabled = true;
+    return;
+  }
+  recognition = new Recognition();
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.lang = "en-US";
+
+  recognition.onstart = () => {
+    recognitionStarting = false;
+    listenButton.classList.add("listening");
+    listenButton.textContent = "Listening…";
+  };
+  recognition.onend = () => {
+    recognitionStarting = false;
+    listenButton.classList.remove("listening");
+    listenButton.textContent = "Microphone";
+  };
+  recognition.onerror = (event) => {
+    const denied = event.error === "not-allowed";
+    transcriptElement.textContent = denied
+      ? "Microphone permission was blocked. Allow it in the browser and try again."
+      : `Microphone error: ${event.error}`;
+  };
+  recognition.onresult = (event) => {
+    let interim = "";
+    let finalText = "";
+    for (let index = event.resultIndex; index < event.results.length; index += 1) {
+      const text = event.results[index][0].transcript;
+      if (event.results[index].isFinal) finalText += text;
+      else interim += text;
+    }
+    if (interim) transcriptElement.textContent = `Listening: ${interim}`;
+    if (finalText.trim()) askAssistant(finalText.trim());
+  };
+}
+
+function toggleListening() {
+  if (!recognition) setupVoiceRecognition();
+  if (!recognition || recognitionStarting) return;
+  recognitionStarting = true;
+  try {
+    recognition.start();
+  } catch {
+    recognitionStarting = false;
+  }
+}
 
 function setStatus(message) {
   statusElement.textContent = message;
@@ -145,6 +238,9 @@ async function startCall() {
     localStream.getTracks().forEach((track) => peer.addTrack(track, localStream));
     peer.ontrack = (event) => {
       remoteAudio.srcObject = event.streams[0];
+      remoteAudio.play().catch(() => {
+        setStatus("Audio connected. Tap the page once if you don’t hear it.");
+      });
       setStatus("You’re connected. Enjoy your call.");
     };
     peer.onconnectionstatechange = () => {
@@ -186,6 +282,26 @@ function endCall() {
 createButton.addEventListener("click", createCall);
 startButton.addEventListener("click", startCall);
 endButton.addEventListener("click", endCall);
+assistantButton.addEventListener("click", () => {
+  assistantPanel.hidden = false;
+  assistantButton.hidden = true;
+  muteButton.hidden = false;
+  setupVoiceRecognition();
+  speak("Hi, I’m Orbit. Press the microphone or type a message.");
+});
+listenButton.addEventListener("click", toggleListening);
+typedMessageForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const message = messageInput.value.trim();
+  if (!message) return;
+  messageInput.value = "";
+  askAssistant(message);
+});
+muteButton.addEventListener("click", () => {
+  assistantMuted = !assistantMuted;
+  muteButton.textContent = assistantMuted ? "Hear assistant" : "Mute assistant";
+  if (assistantMuted) window.speechSynthesis?.cancel();
+});
 document.querySelector("#copy").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(linkInput.value);

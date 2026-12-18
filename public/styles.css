@@ -46,6 +46,13 @@ h1 { margin: 17px 0 12px; font: 700 clamp(38px, 10vw, 52px)/1.08 Manrope, sans-s
 .link-row input { min-width: 0; flex: 1; padding: 0 10px; border: 1px solid #34425e; border-radius: 9px; background: #0d1729; color: #dce2f1; font: 11px "DM Sans", sans-serif; }
 .button-copy { min-height: 40px; padding: 0 14px; color: #dfe3ff; background: #5968ff35; }
 .role { margin: 9px 0 0; color: #8391ac; font-size: 11px; }
+.assistant-panel { margin-top: 20px; padding-top: 18px; border-top: 1px solid #ffffff14; }
+.transcript { min-height: 42px; margin-bottom: 12px; color: #b9c4da; font-size: 13px; line-height: 1.55; }
+.microphone { width: 100%; color: #fff; background: linear-gradient(110deg, #5968ff, #7a68ff); }
+.microphone.listening { animation: listening 1.2s ease-in-out infinite; background: #e35470; }
+.typed-message { display: flex; gap: 8px; margin-top: 10px; }
+.typed-message input { min-width: 0; flex: 1; border: 1px solid #34425e; border-radius: 9px; background: #0d1729; color: #dce2f1; padding: 0 10px; }
+@keyframes listening { 50% { box-shadow: 0 0 0 8px #e3547025; } }
 footer { margin: 22px auto 40px; color: #9aa8c0; font-size: 11px; line-height: 1.6; text-align: center; }
 footer p { margin: 6px 0; }
 .fine-print { max-width: 390px; margin: 10px auto 0; color: #74829b; font-size: 10px; }

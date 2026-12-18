@@ -70,6 +70,18 @@ footer p { margin: 6px 0; }
 .chat-form { display: flex; gap: 8px; }
 .chat-form input { min-width: 0; flex: 1; height: 44px; padding: 0 12px; border: 1px solid #34425e; border-radius: 10px; background: #091223; color: #edf1fb; font: 13px "DM Sans", sans-serif; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.account-button { min-height: 34px; padding: 0 12px; border: 1px solid #293650; border-radius: 999px; background: #131e34; color: #cbd3e6; font: 700 11px "DM Sans", sans-serif; cursor: pointer; }
+.account-dialog { width: min(390px, calc(100% - 30px)); padding: 0; border: 1px solid #34425e; border-radius: 18px; background: #121d32; color: #f5f7ff; box-shadow: 0 24px 80px #0008; }
+.account-dialog::backdrop { background: #050914b8; backdrop-filter: blur(5px); }
+.account-dialog form { display: flex; flex-direction: column; padding: 24px; }
+.dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; }
+.dialog-heading h2 { margin: 7px 0 18px; font: 700 22px Manrope, sans-serif; }
+.dialog-close { border: 0; background: transparent; color: #aab5cb; font-size: 26px; cursor: pointer; }
+.account-dialog label { margin: 10px 0 7px; color: #b6c1d5; font-size: 12px; }
+.account-dialog input { height: 44px; padding: 0 12px; border: 1px solid #34425e; border-radius: 9px; background: #091223; color: #edf1fb; }
+.account-status { min-height: 20px; margin: 12px 0 8px; color: #ffb4c1; font-size: 12px; }
+.account-dialog .button { width: 100%; }
+.account-switch { margin-top: 10px; border: 0; background: transparent; color: #aeb8ff; font: 700 12px "DM Sans", sans-serif; cursor: pointer; }
 [hidden] { display: none !important; }
 
 @media (max-width: 480px) {

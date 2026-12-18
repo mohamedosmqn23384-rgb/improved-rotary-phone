@@ -11,8 +11,27 @@
     <main class="shell">
       <header class="topbar">
         <a class="brand" href="/" aria-label="Orbit home"><span class="brand-mark">O</span> orbit</a>
-        <span class="network-label"><span class="live-dot"></span> INTERNET CALLING</span>
+        <button id="account-button" class="account-button" type="button"><span class="live-dot"></span> Sign in</button>
       </header>
+
+      <dialog id="account-dialog" class="account-dialog">
+        <form id="account-form" method="dialog">
+          <div class="dialog-heading">
+            <div>
+              <div class="eyebrow">ORBIT ACCOUNT</div>
+              <h2 id="account-heading">Sign in</h2>
+            </div>
+            <button id="account-close" class="dialog-close" type="button" aria-label="Close">×</button>
+          </div>
+          <label for="account-username">Username</label>
+          <input id="account-username" name="username" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_-]+">
+          <label for="account-password">Password</label>
+          <input id="account-password" name="password" type="password" autocomplete="current-password" minlength="8">
+          <p id="account-status" class="account-status" role="status" aria-live="polite"></p>
+          <button id="account-submit" class="button button-primary" type="submit">Sign in</button>
+          <button id="account-switch" class="account-switch" type="button">Create an account</button>
+        </form>
+      </dialog>
 
       <section class="call-card" aria-labelledby="heading">
         <div class="eyebrow">YOUR CALL, WITHOUT BORDERS</div>

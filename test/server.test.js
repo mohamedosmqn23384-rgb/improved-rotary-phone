@@ -73,6 +73,32 @@ test("call messages are delivered only to the other authorized participant", asy
   });
 });
 
+test("accounts can sign up, log in, and log out", async () => {
+  await withServer(async (baseUrl) => {
+    const signup = await fetch(`${baseUrl}/api/signup`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ username: "GlobalUser", password: "safe-password-123" }),
+    });
+    assert.equal(signup.status, 201);
+    assert.equal((await signup.json()).username, "globaluser");
+
+    const cookie = signup.headers.get("set-cookie");
+    assert.match(cookie, /^orbit_session=/);
+
+    const me = await fetch(`${baseUrl}/api/me`, {
+      headers: { cookie },
+    });
+    assert.equal((await me.json()).username, "globaluser");
+
+    const logout = await fetch(`${baseUrl}/api/logout`, {
+      method: "POST",
+      headers: { cookie },
+    });
+    assert.equal(logout.status, 200);
+  });
+});
+
 test("malformed requests return client errors without stopping the server", async () => {
   await withServer(async (baseUrl) => {
     const malformed = await fetch(`${baseUrl}/api/join`, {

@@ -1,10 +1,14 @@
 const http = require("node:http");
-const { randomBytes } = require("node:crypto");
+const { randomBytes, scrypt, timingSafeEqual } = require("node:crypto");
+const { promisify } = require("node:util");
 const { readFile } = require("node:fs/promises");
 const path = require("node:path");
 
 const publicDirectory = path.join(__dirname, "public");
 const rooms = new Map();
+const accounts = new Map();
+const sessions = new Map();
+const scryptAsync = promisify(scrypt);
 const contentTypes = {
   "/": "text/html; charset=utf-8",
   "/index.html": "text/html; charset=utf-8",
@@ -19,6 +23,43 @@ function sendJson(response, status, value) {
 
 function validRoomId(value) {
   return typeof value === "string" && /^[a-zA-Z0-9_-]{8,64}$/.test(value);
+}
+
+function validUsername(value) {
+  return typeof value === "string" && /^[a-zA-Z0-9_-]{3,30}$/.test(value);
+}
+
+async function hashPassword(password, salt = randomBytes(16).toString("hex")) {
+  const derived = await scryptAsync(password, salt, 64);
+  return { salt, hash: derived.toString("hex") };
+}
+
+async function verifyPassword(password, stored) {
+  const derived = await scryptAsync(password, stored.salt, 64);
+  const supplied = Buffer.from(derived);
+  const expected = Buffer.from(stored.hash, "hex");
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+}
+
+function parseCookies(request) {
+  const cookies = {};
+  for (const part of (request.headers.cookie || "").split(";")) {
+    const [name, ...rest] = part.trim().split("=");
+    if (name) cookies[name] = decodeURIComponent(rest.join("="));
+  }
+  return cookies;
+}
+
+function sessionFromRequest(request) {
+  const sessionId = parseCookies(request).orbit_session;
+  return sessionId ? sessions.get(sessionId) : null;
+}
+
+function setSessionCookie(response, sessionId) {
+  response.setHeader(
+    "set-cookie",
+    `orbit_session=${encodeURIComponent(sessionId)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800`,
+  );
 }
 
 function getRoom(roomId) {
@@ -53,6 +94,51 @@ function createServer() {
   return http.createServer(async (request, response) => {
     try {
       const url = new URL(request.url, "http://localhost");
+
+      if (request.method === "POST" && url.pathname === "/api/signup") {
+        const body = await readJson(request);
+        if (!validUsername(body.username) || typeof body.password !== "string" || body.password.length < 8) {
+          return sendJson(response, 400, { error: "Use a 3–30 character username and a password of at least 8 characters." });
+        }
+        const username = body.username.toLowerCase();
+        if (accounts.has(username)) {
+          return sendJson(response, 409, { error: "That username is already taken." });
+        }
+        const password = await hashPassword(body.password);
+        accounts.set(username, { username, password });
+        const sessionId = randomBytes(32).toString("hex");
+        sessions.set(sessionId, username);
+        setSessionCookie(response, sessionId);
+        return sendJson(response, 201, { username });
+      }
+
+      if (request.method === "POST" && url.pathname === "/api/login") {
+        const body = await readJson(request);
+        if (!validUsername(body.username) || typeof body.password !== "string") {
+          return sendJson(response, 400, { error: "Enter a valid username and password." });
+        }
+        const username = body.username.toLowerCase();
+        const account = accounts.get(username);
+        if (!account || !(await verifyPassword(body.password, account.password))) {
+          return sendJson(response, 401, { error: "Username or password is incorrect." });
+        }
+        const sessionId = randomBytes(32).toString("hex");
+        sessions.set(sessionId, username);
+        setSessionCookie(response, sessionId);
+        return sendJson(response, 200, { username });
+      }
+
+      if (request.method === "POST" && url.pathname === "/api/logout") {
+        const cookie = parseCookies(request).orbit_session;
+        if (cookie) sessions.delete(cookie);
+        response.setHeader("set-cookie", "orbit_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
+        return sendJson(response, 200, { loggedOut: true });
+      }
+
+      if (request.method === "GET" && url.pathname === "/api/me") {
+        const username = sessionFromRequest(request);
+        return sendJson(response, 200, { username: username || null });
+      }
 
       if (request.method === "POST" && url.pathname === "/api/join") {
         const body = await readJson(request);

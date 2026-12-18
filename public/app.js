@@ -16,6 +16,16 @@ const chatForm = document.querySelector("#chat-form");
 const chatInput = document.querySelector("#chat-input");
 const chatTranscript = document.querySelector("#chat-transcript");
 const autoSpeak = document.querySelector("#auto-speak");
+const accountButton = document.querySelector("#account-button");
+const accountDialog = document.querySelector("#account-dialog");
+const accountForm = document.querySelector("#account-form");
+const accountHeading = document.querySelector("#account-heading");
+const accountUsername = document.querySelector("#account-username");
+const accountPassword = document.querySelector("#account-password");
+const accountStatus = document.querySelector("#account-status");
+const accountSubmit = document.querySelector("#account-submit");
+const accountSwitch = document.querySelector("#account-switch");
+const accountClose = document.querySelector("#account-close");
 
 let roomId;
 let role;
@@ -26,6 +36,71 @@ let cursor = 0;
 let polling = false;
 let ended = false;
 let pendingCandidates = [];
+let accountMode = "login";
+
+async function refreshAccount() {
+  try {
+    const response = await fetch("/api/me");
+    const result = await response.json();
+    accountButton.textContent = result.username ? `@${result.username}` : "Sign in";
+  } catch {
+    accountButton.textContent = "Sign in";
+  }
+}
+
+function openAccountDialog() {
+  accountDialog.showModal();
+  accountUsername.focus();
+}
+
+accountButton.addEventListener("click", async () => {
+  const response = await fetch("/api/me");
+  const result = await response.json();
+  if (result.username) {
+    if (confirm(`Sign out @${result.username}?`)) {
+      await fetch("/api/logout", { method: "POST" });
+      await refreshAccount();
+    }
+  } else {
+    openAccountDialog();
+  }
+});
+
+accountClose.addEventListener("click", () => accountDialog.close());
+accountSwitch.addEventListener("click", () => {
+  accountMode = accountMode === "login" ? "signup" : "login";
+  accountHeading.textContent = accountMode === "login" ? "Sign in" : "Create account";
+  accountSubmit.textContent = accountMode === "login" ? "Sign in" : "Create account";
+  accountSwitch.textContent = accountMode === "login" ? "Create an account" : "Already have an account?";
+  accountPassword.autocomplete = accountMode === "login" ? "current-password" : "new-password";
+  accountStatus.textContent = "";
+});
+
+accountForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  accountSubmit.disabled = true;
+  accountStatus.textContent = "Please wait…";
+  try {
+    const response = await fetch(accountMode === "login" ? "/api/login" : "/api/signup", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        username: accountUsername.value,
+        password: accountPassword.value,
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not update account");
+    accountDialog.close();
+    accountPassword.value = "";
+    await refreshAccount();
+  } catch (error) {
+    accountStatus.textContent = error.message;
+  } finally {
+    accountSubmit.disabled = false;
+  }
+});
+refreshAccount();
 
 function loadVoiceProfile() {
   const saved = localStorage.getItem("orbit:voice-profile");

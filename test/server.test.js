@@ -80,6 +80,26 @@ test("malformed requests return client errors without stopping the server", asyn
       headers: { "content-type": "application/json" },
       body: "{",
     });
+
+    test("assistant endpoint validates input and returns a spoken reply", async () => {
+      await withServer(async (baseUrl) => {
+        const missing = await fetch(`${baseUrl}/api/assistant`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ message: " " }),
+        });
+        assert.equal(missing.status, 400);
+
+        const response = await fetch(`${baseUrl}/api/assistant`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ message: "Hello" }),
+        });
+        assert.equal(response.status, 200);
+        const { reply } = await response.json();
+        assert.match(reply, /Orbit|hello|Hi/i);
+      });
+    });
     assert.equal(malformed.status, 400);
 
     const page = await fetch(baseUrl);

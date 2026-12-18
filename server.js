@@ -117,6 +117,47 @@ function createServer() {
         return sendJson(response, 202, { sent: true });
       }
 
+      if (request.method === "POST" && url.pathname === "/api/assistant") {
+        const body = await readJson(request);
+        const message = typeof body.message === "string" ? body.message.trim().slice(0, 300) : "";
+        if (!message) return sendJson(response, 400, { error: "Message is required" });
+
+        let reply;
+        if (process.env.OPENAI_API_KEY) {
+          try {
+            const aiResponse = await fetch("https://api.openai.com/v1/responses", {
+              method: "POST",
+              headers: {
+                "authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
+                "content-type": "application/json",
+              },
+              body: JSON.stringify({
+                model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+                instructions: "You are Orbit, a warm, concise voice assistant. Reply in one to three short spoken sentences.",
+                input: message,
+              }),
+            });
+            if (!aiResponse.ok) throw new Error(`AI provider returned ${aiResponse.status}`);
+            const aiResult = await aiResponse.json();
+            reply = aiResult.output_text?.trim();
+          } catch (error) {
+            console.error("Assistant provider error:", error.message);
+          }
+        }
+
+        if (!reply) {
+          const normalized = message.toLowerCase();
+          if (/^(hi|hello|hey)\b/.test(normalized)) reply = "Hi! I’m Orbit. I’m connected and ready to talk.";
+          else if (/how are you/.test(normalized)) reply = "I’m doing great, and I’m happy to hear from you.";
+          else if (/weather/.test(normalized)) reply = "I can help, but I don’t have live weather data here.";
+          else if (/joke/.test(normalized)) reply = "Why did the computer take a nap? It needed to reboot.";
+          else if (/your name|who are you/.test(normalized)) reply = "I’m Orbit, your voice assistant.";
+          else if (/thank/.test(normalized)) reply = "You’re welcome. I’m glad I could help.";
+          else reply = "I heard you say: " + message;
+        }
+        return sendJson(response, 200, { reply });
+      }
+
       if (request.method === "GET" && contentTypes[url.pathname]) {
         const content = await readFile(path.join(publicDirectory, url.pathname === "/" ? "index.html" : url.pathname.slice(1)));
         response.writeHead(200, {

@@ -30,6 +30,16 @@
           <button id="create" class="button button-primary" type="button">Create call link</button>
           <button id="start" class="button button-primary" type="button" hidden>Start voice call</button>
           <button id="end" class="button button-quiet" type="button" hidden>End call</button>
+          <button id="assistant" class="button button-primary" type="button">Talk to Orbit AI</button>
+          <button id="mute" class="button button-quiet" type="button" hidden>Mute assistant</button>
+        </div>
+        <div id="assistant-panel" class="assistant-panel" hidden>
+          <div id="transcript" class="transcript" aria-live="polite">Press the microphone and say something.</div>
+          <button id="listen" class="button microphone" type="button" aria-label="Start listening">Microphone</button>
+          <form id="typed-message" class="typed-message">
+            <input id="message-input" type="text" maxlength="300" placeholder="Or type a message" aria-label="Message">
+            <button class="button button-copy" type="submit">Send</button>
+          </form>
         </div>
         <div id="invite" class="invite" hidden>
           <label for="link">Share this link with one person</label>

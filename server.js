@@ -54,6 +54,14 @@ function createServer() {
     try {
       const url = new URL(request.url, "http://localhost");
 
+      if ((request.method === "GET" || request.method === "HEAD") && url.pathname === "/healthz") {
+        response.writeHead(200, {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "no-store",
+        });
+        return response.end(request.method === "HEAD" ? undefined : JSON.stringify({ status: "ok" }));
+      }
+
       if (request.method === "POST" && url.pathname === "/api/join") {
         const body = await readJson(request);
         if (!validRoomId(body.room) || (body.token && !/^[a-f0-9]{48}$/.test(body.token))) {

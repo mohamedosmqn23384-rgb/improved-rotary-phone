@@ -1,6 +1,6 @@
 # Improved Rotary Phone
 
-Orbit is a browser voice-call prototype with a built-in voice assistant.
+Zahra AI is a browser voice-call prototype with a built-in voice assistant.
 
 ## Run locally
 

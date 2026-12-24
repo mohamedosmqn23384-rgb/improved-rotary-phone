@@ -51,7 +51,7 @@ async function askAssistant(message) {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "The assistant could not reply");
-    transcriptElement.textContent = `You: ${message}\nOrbit: ${result.reply}`;
+    transcriptElement.textContent = `You: ${message}\nZahra AI.com: ${result.reply}`;
     speak(result.reply);
   } catch (error) {
     transcriptElement.textContent = error.message;
@@ -287,7 +287,7 @@ assistantButton.addEventListener("click", () => {
   assistantButton.hidden = true;
   muteButton.hidden = false;
   setupVoiceRecognition();
-  speak("Hi, I’m Orbit. Press the microphone or type a message.");
+  speak("Hi, I’m Zahra AI.com. Press the microphone or type a message.");
 });
 listenButton.addEventListener("click", toggleListening);
 typedMessageForm.addEventListener("submit", (event) => {

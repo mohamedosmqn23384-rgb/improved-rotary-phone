@@ -2,7 +2,7 @@
   "name": "improved-rotary-phone",
   "version": "1.0.0",
   "private": true,
-  "description": "Zahra AI - a small browser-to-browser internet voice calling prototype",
+  "description": "Zahra AI.com - a small browser-to-browser internet voice calling prototype",
   "scripts": {
     "start": "node server.js",
     "test": "node --test"

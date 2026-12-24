@@ -141,7 +141,7 @@ function createServer() {
               },
               body: JSON.stringify({
                 model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-                instructions: "You are Zahra AI, a warm, concise voice assistant. Reply in one to three short spoken sentences.",
+                instructions: "You are Zahra AI.com, a warm, concise voice assistant. Reply in one to three short spoken sentences.",
                 input: message,
               }),
             });
@@ -155,11 +155,11 @@ function createServer() {
 
         if (!reply) {
           const normalized = message.toLowerCase();
-          if (/^(hi|hello|hey)\b/.test(normalized)) reply = "Hi! I’m Zahra AI. I’m connected and ready to talk.";
+          if (/^(hi|hello|hey)\b/.test(normalized)) reply = "Hi! I’m Zahra AI.com. I’m connected and ready to talk.";
           else if (/how are you/.test(normalized)) reply = "I’m doing great, and I’m happy to hear from you.";
           else if (/weather/.test(normalized)) reply = "I can help, but I don’t have live weather data here.";
           else if (/joke/.test(normalized)) reply = "Why did the computer take a nap? It needed to reboot.";
-          else if (/your name|who are you/.test(normalized)) reply = "I’m Zahra AI, your voice assistant.";
+          else if (/your name|who are you/.test(normalized)) reply = "I’m Zahra AI.com, your voice assistant.";
           else if (/thank/.test(normalized)) reply = "You’re welcome. I’m glad I could help.";
           else reply = "I heard you say: " + message;
         }
